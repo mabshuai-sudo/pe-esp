@@ -7,10 +7,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: '17'}
-      - run: unzip -q pe-esp.zip -d .
+      - run: unzip -oq pe-esp.zip -d .
       - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "ndk;26.1.10909125" > /dev/null
       - working-directory: pe-esp/tools
-        env: {NDK: '${{ env.ANDROID_HOME }}/ndk/26.1.10909125'}
+        env: {NDK: /usr/local/lib/android/sdk/ndk/26.1.10909125}
         run: sh build_reader.sh
       - uses: gradle/actions/setup-gradle@v3
         with: {gradle-version: '8.4'}
