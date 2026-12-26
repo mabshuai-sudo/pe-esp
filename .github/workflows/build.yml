@@ -1,0 +1,22 @@
+name: build-apk
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - run: unzip -q pe-esp.zip -d .
+      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "ndk;26.1.10909125" > /dev/null
+      - working-directory: pe-esp/tools
+        env: {NDK: '${{ env.ANDROID_HOME }}/ndk/26.1.10909125'}
+        run: sh build_reader.sh
+      - uses: gradle/actions/setup-gradle@v3
+        with: {gradle-version: '8.4'}
+      - working-directory: pe-esp
+        run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pe-esp-apk
+          path: pe-esp/app/build/outputs/apk/debug/app-debug.apk
